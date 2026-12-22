@@ -1,0 +1,666 @@
+/* ПАРА · СТЕКЛО — стеклянное табло дня.
+   Слой материала поверх структурного макета: матовые панели, мягкая подсветка,
+   глубина, скругления. Тёмная тема по умолчанию, светлая — переключателем. */
+
+:root {
+  color-scheme: dark;
+
+  --bg: #06120f;
+  --bg-2: #0a211a;
+  --text: #f2f7f3;
+  --text-2: #d8e8e0;
+  --muted: #a4bdb2;
+  --glass: rgba(235, 255, 248, 0.075);
+  --glass-2: rgba(235, 255, 248, 0.12);
+  --glass-3: rgba(235, 255, 248, 0.18);
+  --glass-border: rgba(235, 255, 248, 0.22);
+  --highlight: rgba(255, 255, 255, 0.5);
+  --accent: #b8f5dc;
+  --accent-2: #f6c9a0;
+  --warm: #f6c9a0;
+  --link: #cffbea;
+  --accent-ink: #07120f;
+  --shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.78);
+  --shadow-soft: 0 18px 46px -32px rgba(0, 0, 0, 0.72);
+  --blur: 22px;
+  --radius: 24px;
+  --radius-sm: 14px;
+
+  /* алиасы для структурного слоя */
+  --paper: var(--bg);
+  --paper-2: var(--glass);
+  --paper-3: var(--glass);
+  --ink: var(--text);
+  --ink-2: var(--text-2);
+  --rule: var(--glass-border);
+  --rule-soft: rgba(235, 255, 248, 0.12);
+  --blue: var(--accent);
+  --blue-deep: #ffffff;
+  --blue-wash: var(--glass);
+  --orange: var(--warm);
+  --orange-deep: #ffffff;
+  --orange-wash: var(--glass);
+  --lime: var(--accent);
+  --lime-wash: var(--glass);
+  --focus: var(--accent);
+  --ok: var(--accent-2);
+  --warn: var(--warm);
+  --err: #ff9b8a;
+  --info: var(--accent-2);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #e7f0eb;
+  --bg-2: #f6efe6;
+  --text: #0d1f19;
+  --text-2: #263d34;
+  --muted: #5c7368;
+  --glass: rgba(255, 255, 255, 0.42);
+  --glass-2: rgba(255, 255, 255, 0.6);
+  --glass-3: rgba(255, 255, 255, 0.76);
+  --glass-border: rgba(13, 31, 25, 0.13);
+  --highlight: rgba(255, 255, 255, 0.9);
+  --accent: #1f6b52;
+  --accent-2: #b9743e;
+  --warm: #b9743e;
+  --link: #1f6b52;
+  --accent-ink: #ffffff;
+  --shadow: 0 30px 70px -35px rgba(13, 31, 25, 0.3);
+  --shadow-soft: 0 18px 40px -30px rgba(13, 31, 25, 0.24);
+  --rule-soft: rgba(13, 31, 25, 0.08);
+}
+
+/* ── Атмосфера ─────────────────────────────────────────── */
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(42% 46% at 12% 14%, rgba(74, 206, 166, 0.35), transparent 65%),
+    radial-gradient(34% 40% at 90% 12%, rgba(246, 201, 160, 0.28), transparent 65%),
+    radial-gradient(52% 52% at 75% 92%, rgba(52, 126, 156, 0.34), transparent 65%),
+    linear-gradient(150deg, #04100d 0%, #081b15 55%, #04100d 100%);
+  background-attachment: fixed;
+  background-size: cover;
+  color: var(--text);
+}
+
+[data-theme="light"] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(42% 46% at 12% 14%, rgba(255, 209, 162, 0.55), transparent 65%),
+    radial-gradient(34% 40% at 90% 12%, rgba(168, 220, 201, 0.6), transparent 65%),
+    radial-gradient(52% 52% at 75% 92%, rgba(172, 198, 238, 0.4), transparent 65%),
+    linear-gradient(150deg, #e9f3ee 0%, #f7efe6 55%, #e9f3ee 100%);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* ── Стеклянные поверхности ───────────────────────────── */
+.masthead,
+.group-row,
+.room-tile,
+.pass,
+.class-card,
+.search,
+.chip,
+.btn,
+.theme-toggle,
+.copy-icon,
+.day-note,
+.free-slot,
+.empty,
+.toast,
+.day-hero .wrap,
+.rooms-band .wrap,
+.day-tape {
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(145%);
+  backdrop-filter: blur(var(--blur)) saturate(145%);
+}
+
+.masthead {
+  background: rgba(6, 18, 15, 0.35);
+  border-top: 0;
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: 0 14px 40px -30px rgba(0, 0, 0, 0.8);
+}
+
+[data-theme="light"] .masthead { background: rgba(255, 255, 255, 0.42); }
+
+.brand__mark { color: var(--text); }
+.brand__mark i {
+  background: var(--accent);
+  border-radius: 50%;
+}
+.brand__meta {
+  color: var(--muted);
+  border-left-color: var(--glass-border);
+}
+.nav a { color: var(--text-2); }
+.nav a:hover { color: var(--accent); }
+.nav a[aria-current="page"] {
+  color: var(--text);
+  border-color: var(--accent);
+}
+.masthead__date { color: var(--muted); }
+.demo-badge {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  color: var(--text);
+}
+
+.theme-toggle {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  color: var(--text);
+}
+.theme-toggle:hover { border-color: var(--accent); }
+.theme-toggle[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.band {
+  background: transparent;
+  border-bottom: 1px solid var(--glass-border);
+}
+.band__inner { color: var(--muted); }
+.band b { color: var(--text); }
+.band a:hover { color: var(--text); border-bottom-color: var(--text); }
+
+/* ── Герой на стекле ───────────────────────────────────── */
+.day-hero {
+  background: transparent;
+  border: 0;
+  padding: 24px 0 0;
+  color: var(--text);
+}
+
+.day-hero .wrap {
+  position: relative;
+  overflow: hidden;
+  padding: 36px var(--gutter) 0;
+  border: 1px solid var(--glass-border);
+  border-radius: 30px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.035) 48%, rgba(255, 255, 255, 0.09));
+  box-shadow: var(--shadow), inset 0 1px 0 var(--highlight);
+}
+
+[data-theme="light"] .day-hero .wrap {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.28) 48%, rgba(255, 255, 255, 0.48));
+}
+
+.day-hero__num { color: var(--text); }
+.day-hero__dow { color: var(--accent); }
+.day-hero__month,
+.day-hero__lede { color: var(--muted); }
+
+.pill {
+  background: var(--glass-2);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  color: var(--text);
+}
+
+.day-tape {
+  border-top: 1px solid var(--glass-border);
+}
+.day-tape__label {
+  color: var(--muted);
+  border-right-color: var(--glass-border);
+  border-bottom-color: var(--glass-border);
+}
+.day-tape__slots span {
+  color: var(--text-2);
+  border-right-color: var(--glass-border);
+  border-bottom-color: var(--glass-border);
+}
+.day-tape__slots b { color: var(--accent); }
+
+/* ── Поиск, фильтры, кнопки ────────────────────────────── */
+.search {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 var(--highlight);
+}
+.search:focus-within {
+  box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px var(--glass-2);
+}
+.search input { color: var(--text); }
+.search input::placeholder { color: var(--muted); }
+.search__hint {
+  border-left-color: var(--glass-border);
+  color: var(--muted);
+}
+
+.chip {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  color: var(--text);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn {
+  background: var(--glass-2);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  color: var(--text);
+}
+.btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.btn--lime,
+.btn--blue {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.btn--lime:hover,
+.btn--blue:hover {
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+  color: var(--accent-ink);
+}
+
+.text-link {
+  color: var(--link);
+  border-bottom-color: var(--link);
+}
+.text-link:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.open-link {
+  color: var(--text);
+  border-bottom-color: var(--glass-border);
+}
+.open-link:hover {
+  color: var(--link);
+  border-bottom-color: var(--link);
+}
+
+.copy-icon {
+  background: var(--glass-2);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  color: var(--text);
+}
+.copy-icon:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.copy-icon.is-copied {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.tag {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 6px;
+  color: var(--text-2);
+}
+.sw { border-radius: 2px; }
+.sw--it { background: var(--accent); }
+.sw--ped { background: var(--accent-2); }
+.sw--art { background: #c9d7ff; }
+.sw--tech { background: #a9c4d9; }
+.sw--econ { background: #d9c7a7; }
+
+/* ── Плитки групп ──────────────────────────────────────── */
+.section-head { border-bottom-color: var(--glass-border); }
+.section-head h2 { color: var(--text); }
+.count { color: var(--muted); }
+
+.group-row {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft), inset 0 1px 0 var(--highlight);
+}
+.group-row:hover {
+  background: var(--glass-2);
+  border-color: var(--glass-3);
+}
+.group-row__faculty { color: var(--muted); }
+.group-row__code a {
+  background: var(--glass-2);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  box-shadow: inset 0 1px 0 var(--highlight);
+}
+.group-row__code a:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.group-row__facts,
+.group-row__id { border-top-color: var(--glass-border); }
+.group-row__label,
+.group-row__facts dt { color: var(--muted); }
+.group-row__value { color: var(--text); }
+.group-row__link { color: var(--link); }
+
+/* ── Полоса аудиторий ──────────────────────────────────── */
+.rooms-band {
+  background: transparent;
+  border: 0;
+  margin-top: 36px;
+}
+.rooms-band .wrap {
+  overflow: hidden;
+  padding: 0 var(--gutter);
+  border: 1px solid var(--glass-border);
+  border-radius: 30px;
+  background:
+    linear-gradient(135deg, rgba(246, 201, 160, 0.18), rgba(255, 255, 255, 0.035) 52%, rgba(184, 245, 220, 0.08));
+  box-shadow: var(--shadow), inset 0 1px 0 var(--highlight);
+}
+[data-theme="light"] .rooms-band .wrap {
+  background:
+    linear-gradient(135deg, rgba(185, 116, 62, 0.16), rgba(255, 255, 255, 0.5) 52%, rgba(31, 107, 82, 0.1));
+}
+.rooms-band__head { padding: 32px 0 20px; }
+.rooms-band h2 { color: var(--text); }
+.rooms-band p { color: var(--muted); }
+.rooms-band .btn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.rooms-band .btn:hover {
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+  color: var(--accent-ink);
+}
+.room-links { border-top-color: var(--glass-border); }
+.room-links a {
+  border-right-color: var(--glass-border);
+  color: var(--text);
+}
+.room-links a:hover { background: var(--glass-2); }
+.room-links .name { color: var(--muted); }
+.room-links .path { color: var(--link); }
+
+/* ── Пасс группы / аудитории ───────────────────────────── */
+.pass {
+  background:
+    linear-gradient(145deg, rgba(var(--pass-tint), 0.28), rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.09));
+  border: 1px solid var(--glass-border);
+  border-radius: 28px;
+  box-shadow: var(--shadow), inset 0 1px 0 var(--highlight);
+  color: var(--text);
+}
+.pass--group {
+  --pass-tint: 123, 232, 197;
+  background:
+    radial-gradient(120% 100% at 8% 0%, rgba(123, 232, 197, 0.26), transparent 60%),
+    linear-gradient(145deg, rgba(123, 232, 197, 0.28), rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.09));
+  box-shadow: var(--shadow), inset 0 1px 0 var(--highlight), 0 0 80px -30px rgba(123, 232, 197, 0.3);
+}
+.pass--room {
+  --pass-tint: 246, 201, 160;
+  background:
+    radial-gradient(120% 100% at 8% 0%, rgba(246, 201, 160, 0.34), transparent 60%),
+    linear-gradient(145deg, rgba(246, 201, 160, 0.3), rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.09));
+  box-shadow: var(--shadow), inset 0 1px 0 var(--highlight), 0 0 80px -30px rgba(246, 201, 160, 0.45);
+}
+
+[data-theme="light"] .pass {
+  background:
+    linear-gradient(145deg, rgba(var(--pass-tint), 0.2), rgba(255, 255, 255, 0.55) 55%, rgba(255, 255, 255, 0.4));
+}
+[data-theme="light"] .pass--group {
+  background:
+    radial-gradient(120% 100% at 8% 0%, rgba(123, 232, 197, 0.24), transparent 60%),
+    linear-gradient(145deg, rgba(123, 232, 197, 0.18), rgba(255, 255, 255, 0.55) 55%, rgba(255, 255, 255, 0.4));
+}
+[data-theme="light"] .pass--room {
+  background:
+    radial-gradient(120% 100% at 8% 0%, rgba(246, 201, 160, 0.3), transparent 60%),
+    linear-gradient(145deg, rgba(246, 201, 160, 0.22), rgba(255, 255, 255, 0.55) 55%, rgba(255, 255, 255, 0.4));
+}
+
+.pass__top,
+.pass__spec,
+.pass__meta dt,
+.pass__label,
+.pass__note { color: var(--muted); }
+.pass__value { color: var(--text); }
+.pass__meta { border-top-color: var(--glass-border); }
+.pass__id {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+}
+[data-theme="light"] .pass__id { background: rgba(255, 255, 255, 0.5); }
+.pass__copy {
+  background: var(--accent);
+  border-radius: 10px;
+  color: var(--accent-ink);
+}
+.pass__copy:hover {
+  background: var(--accent-2);
+  color: var(--accent-ink);
+}
+.pass__copy.is-copied {
+  background: var(--glass-2);
+  color: var(--text);
+}
+.pass__barcode {
+  opacity: 0.35;
+  color: var(--text);
+}
+.pass__equip .tag {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 6px;
+  color: var(--text-2);
+}
+
+/* ── День и лента ──────────────────────────────────────── */
+.day__head { border-bottom-color: var(--glass-border); }
+.day__head h2 { color: var(--text); }
+.day__stats b { color: var(--text); }
+.day__stats span { color: var(--muted); }
+
+.tl { border-bottom-color: var(--glass-border); }
+.tl__pair {
+  background: var(--glass-2);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  color: var(--text);
+}
+.tl__start { color: var(--text); }
+.tl__end { color: var(--muted); }
+
+.class-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  box-shadow: var(--shadow-soft), inset 0 1px 0 var(--highlight);
+}
+.class-card:hover {
+  background: var(--glass-2);
+  border-color: var(--accent);
+}
+.class-card__subject { color: var(--text); }
+.class-card__teacher { color: var(--muted); }
+.class-card__room,
+.class-card__group { color: var(--link); }
+
+.free-slot {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px dashed var(--glass-border);
+  border-radius: 14px;
+  color: var(--muted);
+}
+.free-slot--room {
+  background: linear-gradient(135deg, rgba(123, 232, 197, 0.16), rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--glass-border);
+  color: var(--text-2);
+}
+.free-slot--room b {
+  background: var(--accent);
+  border: 0;
+  border-radius: 6px;
+  color: var(--accent-ink);
+}
+[data-theme="light"] .free-slot--room {
+  background: linear-gradient(135deg, rgba(31, 107, 82, 0.12), rgba(255, 255, 255, 0.4));
+}
+
+.day-note {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+}
+.day-note i {
+  background: var(--accent);
+  border-radius: 50%;
+}
+.day-note p { color: var(--text-2); }
+
+/* ── Список аудиторий ──────────────────────────────────── */
+.rooms-head h1 { color: var(--text); }
+.rooms-head p { color: var(--muted); }
+.rooms-bar { border-bottom-color: var(--glass-border); }
+.rooms-bar__count { color: var(--muted); }
+
+.room-tile {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft), inset 0 1px 0 var(--highlight);
+}
+.room-tile:hover {
+  background: var(--glass-2);
+  border-color: var(--glass-3);
+}
+.room-tile__name {
+  background: var(--glass-2);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  box-shadow: inset 0 1px 0 var(--highlight);
+}
+.room-tile__name:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.room-tile__kind { color: var(--muted); }
+.room-tile__meta {
+  border-top-color: var(--glass-border);
+  color: var(--text-2);
+}
+.equip span {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 6px;
+  color: var(--muted);
+}
+.room-tile__foot { border-top-color: var(--glass-border); }
+.room-tile__id { color: var(--muted); }
+.room-tile__link { color: var(--link); }
+.rooms-footnote { color: var(--muted); }
+.rooms-footnote a { color: var(--text); border-bottom-color: var(--glass-border); }
+.rooms-footnote a:hover { color: var(--link); border-bottom-color: var(--link); }
+
+/* ── Пустое состояние и тост ───────────────────────────── */
+.empty {
+  background: var(--glass);
+  border: 1px dashed var(--glass-border);
+  border-radius: 20px;
+}
+.empty h3 { color: var(--text); }
+.empty p { color: var(--muted); }
+
+.toast {
+  background: rgba(4, 10, 8, 0.88);
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  color: #f2f7f3;
+}
+
+/* ── Подвал ────────────────────────────────────────────── */
+.site-footer {
+  background: rgba(4, 10, 8, 0.55);
+  border-top: 1px solid var(--glass-border);
+  box-shadow: 0 -24px 60px -40px rgba(0, 0, 0, 0.75);
+  color: #f2f7f3;
+}
+[data-theme="light"] .site-footer {
+  background: rgba(8, 26, 20, 0.8);
+}
+.site-footer .brand,
+.site-footer .brand__mark { color: #f2f7f3; }
+.footer-brand .brand__mark i { background: var(--accent); border-radius: 50%; }
+.footer-brand .brand__meta { color: #a9c4b8; border-color: rgba(235, 255, 248, 0.14); }
+.footer-brand p,
+.footer-note,
+.footer-col h2 { color: #a9c4b8; }
+.footer-note .mono { color: #e6f2eb; }
+.footer-links a { color: #e6f2eb; }
+.footer-links a:hover { color: var(--accent); }
+.footer-bottom {
+  color: #8fa99d;
+  border-top-color: rgba(235, 255, 248, 0.12);
+}
+
+/* ── Адаптив материала ────────────────────────────────── */
+@media (max-width: 760px) {
+  .day-hero .wrap {
+    padding: 26px 18px 0;
+    border-radius: 24px;
+  }
+  .rooms-band .wrap { border-radius: 24px; }
+  .group-row,
+  .room-tile,
+  .pass { border-radius: 20px; }
+  .pass { border-radius: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .masthead,
+  .group-row,
+  .room-tile,
+  .pass,
+  .class-card,
+  .search,
+  .chip,
+  .btn,
+  .theme-toggle,
+  .copy-icon,
+  .day-note,
+  .free-slot,
+  .empty,
+  .toast,
+  .day-hero .wrap,
+  .rooms-band .wrap,
+  .day-tape {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

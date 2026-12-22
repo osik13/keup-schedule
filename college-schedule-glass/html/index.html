@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f1">
+  <title>Расписание · ТюмКЭУП</title>
+  <link rel="stylesheet" href="/css/token.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/pages/index.css">
+  <link rel="stylesheet" href="/css/tyum.css">
+  <script defer src="/js/tyum.js"></script>
+</head>
+<body class="page-index" data-page="groups">
+  <header class="masthead">
+    <div class="wrap masthead__inner">
+      <a class="brand" href="/" aria-label="ТюмКЭУП, главная">
+        <span class="brand__mark">ТюмКЭУП<i aria-hidden="true"></i></span>
+        <span class="brand__meta">расписание<br>на день</span>
+      </a>
+      <nav class="nav" aria-label="Основная навигация">
+        <a href="/" aria-current="page">Группы</a>
+        <a href="/rooms">Аудитории</a>
+        <a href="/cabinets">Кабинеты</a>
+      </nav>
+      <div class="masthead__meta">
+        <span class="masthead__date" id="masthead-date"></span>
+        <button class="theme-toggle" id="theme" type="button" aria-label="Включить тёмную тему">Тёмная тема</button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <section class="day-hero" aria-labelledby="page-title">
+      <div class="wrap">
+        <div class="day-hero__top">
+          <div class="day-hero__date" id="hero-date" hidden>
+            <div class="day-hero__num" id="hero-number" aria-hidden="true"></div>
+            <div class="day-hero__side">
+              <span class="day-hero__dow" id="hero-weekday"></span>
+              <span class="day-hero__month" id="hero-month"></span>
+            </div>
+          </div>
+          <div class="day-hero__intro">
+            <h1 id="page-title">Расписание<br>на день</h1>
+            <p class="day-hero__lede" id="status" role="status">Загружаем расписание…</p>
+          </div>
+        </div>
+        <nav class="filters schedule-dates" id="dates" aria-label="Даты расписания" hidden></nav>
+      </div>
+    </section>
+    <div class="wrap">
+      <section class="directory" aria-labelledby="groups-title">
+        <div class="toolbar">
+          <form class="search" role="search">
+          <label class="sr-only" for="catalog-search">Найти группу</label>
+          <input id="catalog-search" type="search" placeholder="Найти группу" autocomplete="off">
+          <span class="search__hint" id="search-count"></span>
+        </form>
+          <div class="filters" id="catalog-filters" aria-label="Курс"></div>
+        </div>
+        <div class="section-head">
+          <h2 id="groups-title">Группы <span class="count" id="catalog-count"></span></h2>
+          <a class="text-link" href="/rooms">Аудитории →</a>
+        </div>
+        <div class="group-list" id="catalog-list"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

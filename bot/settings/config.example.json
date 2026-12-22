@@ -1,0 +1,7 @@
+{
+    "BOT_TOKEN": "",
+    "TIMEZONE": "Asia/Yekaterinburg",
+    "OWN_API_BASE": "https://rasp.tktts.ru",
+    "KEUP_API_BASE": "http://127.0.0.1:8765",
+    "ADMIN_IDS": []
+}

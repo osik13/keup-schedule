@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f1">
+  <title>Аудитории · ТюмКЭУП</title>
+  <link rel="stylesheet" href="/css/token.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/pages/rooms.css">
+  <link rel="stylesheet" href="/css/tyum.css">
+  <script defer src="/js/tyum.js"></script>
+</head>
+<body class="page-rooms" data-page="rooms">
+  <header class="masthead">
+    <div class="wrap masthead__inner">
+      <a class="brand" href="/" aria-label="ТюмКЭУП, главная">
+        <span class="brand__mark">ТюмКЭУП<i aria-hidden="true"></i></span>
+        <span class="brand__meta">расписание<br>на день</span>
+      </a>
+      <nav class="nav" aria-label="Основная навигация">
+        <a href="/">Группы</a>
+        <a href="/rooms" aria-current="page">Аудитории</a>
+        <a href="/cabinets">Кабинеты</a>
+      </nav>
+      <div class="masthead__meta">
+        <span class="masthead__date" id="masthead-date"></span>
+        <button class="theme-toggle" id="theme" type="button" aria-label="Включить тёмную тему">Тёмная тема</button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap">
+      <section class="rooms-head" aria-labelledby="rooms-title">
+        <div>
+          <h1 id="rooms-title">Аудитории</h1>
+          <p id="status" role="status">Загружаем расписание…</p>
+        </div>
+        <form class="search" role="search">
+          <label class="sr-only" for="catalog-search">Найти кабинет или лабораторию</label>
+          <input id="catalog-search" type="search" placeholder="Найти кабинет или лабораторию" autocomplete="off">
+          <span class="search__hint" id="search-count"></span>
+        </form>
+      </section>
+      <nav class="filters schedule-dates" id="dates" aria-label="Даты расписания" hidden></nav>
+      <div class="rooms-bar">
+        <div class="filters" id="catalog-filters" aria-label="Тип аудитории"></div>
+        <span class="rooms-bar__count" id="catalog-count"></span>
+      </div>
+      <div class="room-grid" id="catalog-list"></div>
+    </div>
+  </main>
+</body>
+</html>

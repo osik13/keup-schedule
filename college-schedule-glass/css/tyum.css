@@ -1,0 +1,24 @@
+main { padding-bottom: 48px; }
+[hidden] { display: none !important; }
+.schedule-dates { margin-block: 0 16px; }
+.day-hero .schedule-dates { margin-block: 0; }
+.schedule-dates a { text-decoration: none; }
+.schedule-dates a[aria-current="date"] { background: var(--ink); color: var(--paper-2); border-color: var(--ink); }
+.schedule-status { color: var(--muted); padding-block: 12px; }
+.directory-back { display: inline-block; margin-top: 16px; color: var(--ink); }
+.pass__top + h1 { overflow-wrap: anywhere; }
+.schedule-interval { display: block; color: var(--ink-2); margin-top: 4px; font: 10px var(--font-mono); }
+.class-card__room + .class-card__room { margin-left: 8px; }
+.class-card__subject { overflow-wrap: anywhere; }
+.room-tile .room-tile__name { min-width: 0; }
+.room-tile .room-tile__num { overflow-wrap: anywhere; }
+.group-list .empty, .room-grid .empty { grid-column: 1 / -1; }
+.pass__copy { margin-top: 0; }
+@media (max-width: 520px) {
+  .masthead__inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; }
+  .masthead .nav { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
+  .masthead__meta { grid-column: 2; grid-row: 1; }
+  .masthead .brand__mark { font-size: 19px; }
+  .masthead .masthead__date { display: none; }
+  .theme-toggle { font-size: 10px; white-space: nowrap; }
+}

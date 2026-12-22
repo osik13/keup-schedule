@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f1">
+  <title>Аудитория · ТюмКЭУП</title>
+  <link rel="stylesheet" href="/css/token.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/pages/room.css">
+  <link rel="stylesheet" href="/css/tyum.css">
+  <script defer src="/js/tyum.js"></script>
+</head>
+<body class="page-room" data-page="room">
+  <header class="masthead">
+    <div class="wrap masthead__inner">
+      <a class="brand" href="/" aria-label="ТюмКЭУП, главная">
+        <span class="brand__mark">ТюмКЭУП<i aria-hidden="true"></i></span>
+        <span class="brand__meta">расписание<br>на день</span>
+      </a>
+      <nav class="nav" aria-label="Основная навигация">
+        <a href="/">Группы</a>
+        <a href="/rooms" aria-current="page">Аудитории</a>
+        <a href="/cabinets">Кабинеты</a>
+      </nav>
+      <div class="masthead__meta">
+        <span class="masthead__date" id="masthead-date"></span>
+        <button class="theme-toggle" id="theme" type="button" aria-label="Включить тёмную тему">Тёмная тема</button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap room-layout">
+      <aside class="pass pass--room" aria-labelledby="entity-title">
+        <div class="pass__top"><span>Аудитория</span><span id="entity-meta"></span></div>
+        <h1 id="entity-title">Расписание</h1>
+        <div class="pass__id">
+          <button type="button" class="pass__copy" id="copy-link">Скопировать ссылку</button>
+          <p class="pass__note" id="copy-status" role="status"></p>
+        </div>
+        <a class="pass__note directory-back" href="/rooms">← Все аудитории</a>
+      </aside>
+      <div class="room-main">
+        <nav class="filters schedule-dates" id="dates" aria-label="Даты расписания" hidden></nav>
+        <section class="day" aria-labelledby="day-title">
+          <header class="day__head">
+            <div class="day__title"><h2 id="day-title">Расписание на день</h2></div>
+            <div class="day__stats" id="day-stats"></div>
+          </header>
+          <p id="status" class="schedule-status" role="status">Загружаем расписание…</p>
+          <ol class="timeline" id="timeline"></ol>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
