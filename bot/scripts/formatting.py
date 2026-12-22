@@ -126,6 +126,8 @@ def _build_day_text(day, chat_id=None, resolved_notes=None, *, auditory_prefix="
             block.append(f"⏰ {ts} – {te}")
         elif ts or te:
             block.append(f"⏰ {ts or te}")
+        if countdown := lesson.get("countdown"):
+            block.append(f"⏳ {countdown}")
         block.append(f"📖 {lesson_name}")
 
         subgroups = _get_subgroups(lesson)
@@ -191,6 +193,8 @@ def _build_day_table_block(day, chat_id=None, resolved_notes=None, show_heading:
         ts = lesson.get("time_start", "") or ""
         te = lesson.get("time_end", "") or ""
         time_cell_text = _format_time_cell(ts, te)
+        if countdown := lesson.get("countdown"):
+            time_cell_text += f"\n{countdown}"
 
         name = lesson.get("name", "—") or "—"
         

@@ -9,6 +9,8 @@ import sqlite3
 
 from aiogram.exceptions import ClientDecodeError, TelegramAPIError, TelegramBadRequest, TelegramForbiddenError, TelegramRetryAfter
 
+from scripts.chat_delivery import blocked_chat_id
+
 TYUMEN = timezone(timedelta(hours=5), "Тюмень")
 
 
@@ -310,8 +312,9 @@ class Automation:
             if notifications and data and row["notify"]:
                 try:
                     await self.notify_changes(bot, row, data)
-                except TelegramForbiddenError:
-                    self.change(chat, notify=0, autopin=0, pin_id=None, pin_content=None, pin_active=0)
+                except TelegramForbiddenError as error:
+                    if blocked_chat_id(error) is None:
+                        self.change(chat, notify=0, autopin=0, pin_id=None, pin_content=None, pin_active=0)
                     return
                 except TelegramBadRequest as error:
                     if "chat not found" in error.message.lower():
@@ -323,8 +326,9 @@ class Automation:
             if pins and (data or not row["autopin"]):
                 try:
                     await self.update_pin(bot, row, data, now)
-                except TelegramForbiddenError:
-                    self.change(chat, notify=0, autopin=0, pin_id=None, pin_content=None, pin_active=0)
+                except TelegramForbiddenError as error:
+                    if blocked_chat_id(error) is None:
+                        self.change(chat, notify=0, autopin=0, pin_id=None, pin_content=None, pin_active=0)
                 except TelegramBadRequest as error:
                     if "chat not found" in error.message.lower():
                         self.change(chat, notify=0, autopin=0, pin_id=None, pin_content=None, pin_active=0)

@@ -15,6 +15,8 @@ from aiogram.types import (InputRichBlockParagraph, InputRichBlockTable, InputRi
 
 from scripts.formatting import _make_cell
 from scripts.schedule_automation import TYUMEN
+from scripts.chat_delivery import blocked_chat_id
+
 
 ADMIN_COMMANDS = (
     ("stats", "число подписчиков по группам"),
@@ -173,7 +175,8 @@ def admin_router(config, username, automation, referrals, get_schedule):
                 await automation.send_text(message.bot, chat, payload)
                 sent += 1
             except TelegramAPIError as error:
-                logging.warning("Не удалось отправить рассылку в чат %s: %s", chat, error.message)
+                if blocked_chat_id(error) is None:
+                    logging.warning("Не удалось отправить рассылку в чат %s: %s", chat, error.message)
         await message.answer(f"✅ Рассылка завершена.\nОтправлено: {sent}.\nОшибок: {len(chats) - sent}.")
 
     return router

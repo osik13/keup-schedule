@@ -28,6 +28,10 @@ class Preferences:
                     chat INTEGER PRIMARY KEY,
                     mode TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS schedule_timer (
+                    chat INTEGER PRIMARY KEY,
+                    enabled INTEGER NOT NULL
+                );
                 CREATE TABLE IF NOT EXISTS schedule_notes (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     chat INTEGER NOT NULL,
@@ -49,6 +53,19 @@ class Preferences:
     def set_mode(self, chat, mode):
         with closing(sqlite3.connect(self.path, timeout=5)) as db, db:
             db.execute("INSERT OR REPLACE INTO schedule_display VALUES (?, ?)", (chat, mode))
+
+    def timer_enabled(self, chat):
+        with closing(sqlite3.connect(self.path, timeout=5)) as db:
+            row = db.execute("SELECT enabled FROM schedule_timer WHERE chat = ?", (chat,)).fetchone()
+        return bool(row and row[0])
+
+    def toggle_timer(self, chat):
+        with closing(sqlite3.connect(self.path, timeout=5)) as db, db:
+            return bool(db.execute("""
+                INSERT INTO schedule_timer (chat, enabled) VALUES (?, 1)
+                ON CONFLICT(chat) DO UPDATE SET enabled = 1 - enabled
+                RETURNING enabled
+            """, (chat,)).fetchone()[0])
 
     def notes(self, chat):
         with closing(sqlite3.connect(self.path, timeout=5)) as db:

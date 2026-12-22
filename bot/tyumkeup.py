@@ -1,7 +1,7 @@
 """Telegram interface for the ТюмКЭУП website schedule."""
 import asyncio
 from contextlib import closing, suppress
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from difflib import SequenceMatcher
 from functools import lru_cache
 from html import escape
@@ -13,17 +13,19 @@ import sqlite3
 
 from aiohttp import ClientError, ClientSession, ClientTimeout
 from aiogram import Bot, Dispatcher, F, Router
-from aiogram.exceptions import ClientDecodeError, TelegramAPIError, TelegramBadRequest
-from aiogram.filters import Command, CommandObject, CommandStart
-from aiogram.types import (BotCommand, BotCommandScopeChat, CallbackQuery,
+from aiogram.exceptions import ClientDecodeError, TelegramAPIError, TelegramBadRequest, TelegramForbiddenError
+from aiogram.filters import Command, CommandObject, CommandStart, ExceptionTypeFilter
+from aiogram.types import (BotCommand, BotCommandScopeChat, CallbackQuery, ErrorEvent,
                            InlineKeyboardButton, InlineKeyboardMarkup, InlineQuery, InlineQueryResultArticle,
                            InlineQueryResultsButton,
                            InputRichBlockParagraph, InputRichMessageContent, InputTextMessageContent,
                            LinkPreviewOptions, Message)
 
+from scripts.chat_delivery import blocked_chat_id
 from scripts.formatting import format_day_rich, format_day_text
 from scripts.schedule_admin import ADMIN_COMMANDS, Referrals, admin_router
-from scripts.schedule_automation import Automation
+from scripts.lesson_timer import ActiveTimer, LessonTimers, next_countdown
+from scripts.schedule_automation import Automation, TYUMEN
 from scripts.config import ADMIN_IDS, BOT_TOKEN, config
 from scripts.schedule_preferences import MODE_TEXT, Preferences, preferences_router
 
@@ -47,6 +49,7 @@ EXTRA_COMMANDS = (
     ("fio", "узнать полное ФИО преподавателя"),
     ("mode", "режим отображения (текст / таблица)"),
     ("notes", "добавить заметку к паре"),
+    ("timer", "включить или выключить таймер пары"),
 )
 COMMANDS = (("start", "помощь"), ("addgroups", "выбрать группу"), *MAIN_COMMANDS, *EXTRA_COMMANDS)
 GROUPS_PAGE_SIZE = 12
@@ -164,11 +167,11 @@ def auditories_for(day):
     return rooms
 
 
-def render_schedule(data, selection, index, *, by_room=False, chat_id=None, mode=None):
+def render_schedule(data, selection, index, *, by_room=False, chat_id=None, mode=None, timer_now=None):
     if index is None:
-        return "На эту дату расписание ещё не опубликовано.", None, None
+        return "На эту дату расписание ещё не опубликовано.", None, False
     if index >= len(data["days"]):
-        return "Публикации на эту дату больше нет. Откройте /groups.", None, None
+        return "Публикации на эту дату больше нет. Откройте /groups.", None, False
     day = data["days"][index]
     upcoming = day["date"] > data["today"]
     if by_room:
@@ -197,12 +200,12 @@ def render_schedule(data, selection, index, *, by_room=False, chat_id=None, mode
                               "time_start": time_start, "time_end": time_end, "auditory": {"name": room}})
         if not item["cancelled"] and item["subject"] in notes:
             notes_by_title[subject] = notes[item["subject"]]
-    action = "roomday" if by_room else "day"
-    buttons = [InlineKeyboardButton(text=date_label(other["date"]), callback_data=f"{action}:{other['date']}:{selection}")
-               for other in data["days"] if other["date"] != day["date"]]
-    keyboard = InlineKeyboardMarkup(inline_keyboard=[buttons]) if buttons else None
+    countdown = next_countdown(lessons, day["date"], timer_now) if timer_now else None
+    if countdown:
+        row, label = countdown
+        table_lessons[row]["countdown"] = label
     if not table_lessons:
-        return "\n".join([*lines, "На эту дату нет данных о занятиях."]), None, keyboard
+        return "\n".join([*lines, "На эту дату нет данных о занятиях."]), None, False
     formatted = {"date": day["date"], "lessons": table_lessons}
     annotations = {day["date"]: notes_by_title}
     text = [name]
@@ -212,36 +215,67 @@ def render_schedule(data, selection, index, *, by_room=False, chat_id=None, mode
     if mode is None and chat_id is not None:
         mode = preferences.mode(chat_id)
     if mode == MODE_TEXT:
-        return "\n".join(text), None, keyboard
+        return "\n".join(text), None, bool(countdown)
     rich = format_day_rich(formatted, resolved_notes=annotations, last_column="Группа" if by_room else "Каб.")
     if not day["has_document"]:
         rich.blocks.insert(1, InputRichBlockParagraph(text="На эту дату опубликованы только изменения."))
     rich.blocks.insert(0, InputRichBlockParagraph(text=name))
-    return "\n".join(text), rich, keyboard
+    return "\n".join(text), rich, bool(countdown)
 
 
 automation = Automation(DATABASE, get_schedule, render_schedule, preferences=preferences)
 referrals = Referrals(automation)
 
 
+timers = LessonTimers(get_schedule, render_schedule)
+
+
+@router.message(Command("timer"))
+async def toggle_timer(message: Message):
+    chat = message.chat.id
+    if preferences.toggle_timer(chat):
+        await message.answer("⏳ Таймер включён. Откройте /schedule, чтобы увидеть обратный отсчёт.")
+    else:
+        await timers.forget(message.bot, chat)
+        await message.answer("Таймер выключен.")
+
+
 async def send_rendered_schedule(message, data, selection, index, *, by_room=False):
-    text, rich, keyboard = render_schedule(data, selection, index, by_room=by_room, chat_id=message.chat.id)
+    chat = message.chat.id
+    now = datetime.now(TYUMEN) if preferences.timer_enabled(chat) else None
+    text, rich, countdown = render_schedule(
+        data, selection, index, by_room=by_room, chat_id=chat, timer_now=now,
+    )
+    message_id = None
+    used_rich = False
     if rich:
         try:
-            await message.bot.send_rich_message(
-                chat_id=message.chat.id,
+            sent = await message.bot.send_rich_message(
+                chat_id=chat,
                 message_thread_id=message.message_thread_id if message.is_topic_message else None,
                 rich_message=rich,
-                reply_markup=keyboard,
             )
-            return
+            message_id = sent.message_id
+            used_rich = True
         except TelegramBadRequest as error:
             logging.warning("Не удалось отправить таблицу Telegram: %s", error.message)
         except ClientDecodeError as error:
-            if isinstance(error.data, dict) and error.data.get("ok"):
+            if not isinstance(error.data, dict) or not error.data.get("ok"):
+                raise
+            message_id = (error.data.get("result") or {}).get("message_id")
+            if message_id is None:
                 return
-            raise
-    await message.answer(text, reply_markup=keyboard)
+            used_rich = True
+    if message_id is None:
+        message_id = (await message.answer(text)).message_id
+    if countdown:
+        day = data["days"][index]["date"]
+        await timers.track(
+            message.bot, chat, ActiveTimer(message_id, selection, day, by_room, used_rich, data),
+            lambda: preferences.timer_enabled(chat),
+        )
+    else:
+        await timers.forget(message.bot, chat)
 
 
 async def send_schedule(message, group, date_key="", user_id=None, *, allow_unlisted=False):
@@ -530,8 +564,30 @@ async def install_admin_menu(bot, user):
         logging.warning("Не удалось обновить меню админа %s: %s", user, error.message)
 
 
+async def remove_blocked_chat(make_request, bot, method):
+    try:
+        return await make_request(bot, method)
+    except TelegramForbiddenError as error:
+        if (chat := blocked_chat_id(error)) is not None:
+            with closing(sqlite3.connect(DATABASE, timeout=5)) as db, db:
+                db.execute("ATTACH DATABASE ? AS automation_db", (str(automation.path),))
+                db.execute("DELETE FROM selection WHERE user = ?", (chat,))
+                db.execute("DELETE FROM schedule_display WHERE chat = ?", (chat,))
+                db.execute("DELETE FROM schedule_timer WHERE chat = ?", (chat,))
+                db.execute("DELETE FROM automation_db.schedule_automation WHERE chat = ?", (chat,))
+            timers.active.pop(chat, None)
+            logging.info("Недоступный чат %s удалён из подписок и настроек.", chat)
+        raise
+
+
+async def handle_forbidden_update(event: ErrorEvent):
+    if blocked_chat_id(event.exception) is None:
+        raise event.exception
+
+
 async def main():
     dispatcher = Dispatcher()
+    dispatcher.errors.register(handle_forbidden_update, ExceptionTypeFilter(TelegramForbiddenError))
     preferences.initialize()
     dispatcher.include_router(admin_router(config, BOT_USERNAME, automation, referrals, get_schedule))
     dispatcher.include_router(preferences_router(preferences, get_schedule, saved_group, automation.wake.set))
@@ -541,12 +597,14 @@ async def main():
         automation.initialize()
         referrals.initialize()
         automation.enable_existing(saved_selections(), await get_schedule())
+        bot.session.middleware.register(remove_blocked_chat)
         public_menu = [BotCommand(command=command, description=description) for command, description in COMMANDS]
         await bot.set_my_commands(public_menu)
         for user in ADMIN_IDS:
             await install_admin_menu(bot, user)
         workers = [
             asyncio.create_task(automation.run(bot)),
+            asyncio.create_task(timers.run(bot)),
             asyncio.create_task(automation.watch_cache(ROOT.parent / "college-schedule-glass/.schedule-data/posts.json")),
         ]
         try:
@@ -565,4 +623,3 @@ if __name__ == "__main__":
         asyncio.run(main())
     except KeyboardInterrupt:
         logging.info("Бот остановлен")
-
