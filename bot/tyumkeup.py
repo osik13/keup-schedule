@@ -15,6 +15,7 @@ from aiohttp import ClientError, ClientSession, ClientTimeout
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.exceptions import ClientDecodeError, TelegramAPIError, TelegramBadRequest, TelegramForbiddenError
 from aiogram.filters import Command, CommandObject, CommandStart, ExceptionTypeFilter
+from aiogram.methods import AnswerCallbackQuery, AnswerInlineQuery
 from aiogram.types import (BotCommand, BotCommandScopeChat, CallbackQuery, ErrorEvent,
                            InlineKeyboardButton, InlineKeyboardMarkup, InlineQuery, InlineQueryResultArticle,
                            InlineQueryResultsButton,
@@ -585,8 +586,19 @@ async def handle_forbidden_update(event: ErrorEvent):
         raise event.exception
 
 
+async def handle_expired_query(event: ErrorEvent):
+    error = event.exception
+    if isinstance(error.method, (AnswerInlineQuery, AnswerCallbackQuery)):
+        description = error.message.casefold()
+        if "query is too old" in description or "query id is invalid" in description:
+            logging.debug("Просроченный запрос Telegram пропущен.")
+            return
+    raise error
+
+
 async def main():
     dispatcher = Dispatcher()
+    dispatcher.errors.register(handle_expired_query, ExceptionTypeFilter(TelegramBadRequest))
     dispatcher.errors.register(handle_forbidden_update, ExceptionTypeFilter(TelegramForbiddenError))
     preferences.initialize()
     dispatcher.include_router(admin_router(config, BOT_USERNAME, automation, referrals, get_schedule))

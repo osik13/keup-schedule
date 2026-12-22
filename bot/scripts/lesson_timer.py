@@ -30,13 +30,16 @@ def next_countdown(lessons, day, now):
         return None
 
     starts_at, index = nearest
-    minutes = ceil((starts_at - now).total_seconds() / 60)
+    remaining = (starts_at - now).total_seconds()
+    if remaining < 60:
+        return index, "до <1 мин"
+    minutes = ceil(remaining / 60)
     hours, minutes = divmod(minutes, 60)
     days, hours = divmod(hours, 24)
     parts = ([f"{days} д"] if days else []) + ([f"{hours} ч"] if hours else [])
     if minutes:
         parts.append(f"{minutes} мин")
-    return index, "До начала " + " ".join(parts)
+    return index, "до " + " ".join(parts)
 
 
 @dataclass

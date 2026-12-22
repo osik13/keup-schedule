@@ -8,6 +8,8 @@ from aiogram.types import (
     InputRichBlockDetails,
     InputRichBlockTable,
     RichBlockTableCell,
+    RichTextCode,
+    RichTextUnion,
 )
 
 from scripts.utils import RU_DAYS
@@ -62,7 +64,7 @@ def _wrap_words(text: str, width: int = W_SUBJECT) -> str:
     return "\n".join(lines)
 
 
-def _make_cell(text: str, *, is_header: bool = False, align: str = "left") -> RichBlockTableCell:
+def _make_cell(text: RichTextUnion, *, is_header: bool = False, align: str = "left") -> RichBlockTableCell:
     return RichBlockTableCell(
         text=text or "",
         is_header=is_header,
@@ -121,13 +123,14 @@ def _build_day_text(day, chat_id=None, resolved_notes=None, *, auditory_prefix="
         te = lesson.get("time_end", "")
         lesson_name = lesson.get("name", "—")
 
-        block = [f"Пара {number}."]
+        heading = f"Пара {number}."
+        if countdown := lesson.get("countdown"):
+            heading += f" · ⏳ {countdown}"
+        block = [heading]
         if ts and te:
             block.append(f"⏰ {ts} – {te}")
         elif ts or te:
             block.append(f"⏰ {ts or te}")
-        if countdown := lesson.get("countdown"):
-            block.append(f"⏳ {countdown}")
         block.append(f"📖 {lesson_name}")
 
         subgroups = _get_subgroups(lesson)
@@ -193,8 +196,9 @@ def _build_day_table_block(day, chat_id=None, resolved_notes=None, show_heading:
         ts = lesson.get("time_start", "") or ""
         te = lesson.get("time_end", "") or ""
         time_cell_text = _format_time_cell(ts, te)
+        number_cell_text: RichTextUnion = str(number)
         if countdown := lesson.get("countdown"):
-            time_cell_text += f"\n{countdown}"
+            number_cell_text = [f"{number}\n", RichTextCode(text=countdown)]
 
         name = lesson.get("name", "—") or "—"
         
@@ -231,7 +235,7 @@ def _build_day_table_block(day, chat_id=None, resolved_notes=None, show_heading:
                 auditory_text = "\n".join(aud_lines)
 
         rows.append([
-            _make_cell(str(number), align="center"),
+            _make_cell(number_cell_text, align="center"),
             _make_cell(time_cell_text, align="center"),
             _make_cell(subject_text, align="left"),
             _make_cell(auditory_text, align="center"),
